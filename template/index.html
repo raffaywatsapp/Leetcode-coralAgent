@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Custom-Leet Agent | Coral Protocol</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .coral-badge {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+            margin: 10px 0;
+            box-shadow: 0 4px 15px rgba(255,107,107,0.3);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content { grid-template-columns: 1fr; }
+        }
+
+        .input-panel, .status-panel {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .panel-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        select, textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+            font-family: 'Fira Code', 'Monaco', monospace;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(102,126,234,0.3);
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 35px rgba(102,126,234,0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d, #495057);
+            box-shadow: 0 8px 25px rgba(108,117,125,0.3);
+        }
+
+        .connection-status {
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .status-connected {
+            background: linear-gradient(135deg, #51cf66, #40c057);
+            color: white;
+            box-shadow: 0 8px 25px rgba(81,207,102,0.3);
+        }
+
+        .status-disconnected {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+            color: white;
+            box-shadow: 0 8px 25px rgba(255,107,107,0.3);
+        }
+
+        .result-section {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            margin-top: 30px;
+            display: none;
+        }
+
+        .problem-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .problem-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .difficulty-badge {
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .difficulty-easy { background: #51cf66; }
+        .difficulty-medium { background: #ffd43b; }
+        .difficulty-hard { background: #ff6b6b; }
+
+        .code-container {
+            background: #2d3748;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+
+        .code-container pre {
+            color: #e2e8f0;
+            font-family: 'Fira Code', 'Monaco', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            margin: 0;
+        }
+
+        .explanation-box {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .complexity-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .complexity-item {
+            background: #fff;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .complexity-label {
+            font-size: 12px;
+            color: #6c757d;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .complexity-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-top: 5px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+
+        .error-message {
+            background: #fff5f5;
+            border: 1px solid #feb2b2;
+            color: #c53030;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="logo">Custom-Leet Agent</h1>
+            <div class="coral-badge">CORAL PROTOCOL</div>
+            <p>AI-Powered Coding Assistant for Internet of Agents</p>
+        </div>
+
+        <div class="main-content">
+            <div class="input-panel">
+                <h2 class="panel-title">Problem Solver</h2>
+
+            <div class="connection-status status-disconnected" id="connectionStatus">
+                🔴 Checking connection...
+            </div>
+
+            <div class="form-group">
+                <label for="problemSelect">Select a Problem:</label>
+                <select id="problemSelect" onchange="onProblemSelect()">
+                    <option value="">-- Choose a problem --</option>
+                    <option value="two_sum">Two Sum</option>
+                    <option value="valid_parentheses">Valid Parentheses</option>
+                    <option value="palindrome_number">Palindrome Number</option>
+                    <option value="binary_search">Binary Search</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="customPrompt">Or type custom problem:</label>
+                <textarea id="customPrompt" placeholder="Enter any coding problem..."></textarea>
+            </div>
+
+            <button class="btn" id="solveBtn" onclick="solveProblem()">
+                🚀 Generate Solution
+            </button>
+
+            <button class="btn btn-secondary" onclick="testConnection()">
+                🔧 Test Connection
+            </button>
+        </div>
+
+        <div class="status-panel">
+            <h2 class="panel-title">Agent Status</h2>
+            <div id="agentStats">
+                <div class="loading">Loading agent information...</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="result-section" id="resultSection">
+        <div class="problem-header">
+            <h2 class="problem-title" id="problemTitle">Problem Solution</h2>
+            <span class="difficulty-badge" id="difficultyBadge">Easy</span>
+        </div>
+
+        <div class="complexity-info">
+            <div class="complexity-item">
+                <div class="complexity-label">Time Complexity</div>
+                <div class="complexity-value" id="timeComplexity">O(n)</div>
+            </div>
+            <div class="complexity-item">
+                <div class="complexity-label">Space Complexity</div>
+                <div class="complexity-value" id="spaceComplexity">O(1)</div>
+            </div>
+        </div>
+
+        <h3>Solution Code:</h3>
+        <div class="code-container">
+            <pre id="codeOutput"></pre>
+        </div>
+
+        <h3>Explanation:</h3>
+        <div class="explanation-box" id="explanationOutput"></div>
+
+        <div id="aiResponse" style="display: none;">
+            <h3>AI Response:</h3>
+            <div class="explanation-box" id="aiResponseContent"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_BASE = 'http://localhost:5000';
+
+    // Initialize on page load
+    window.addEventListener('DOMContentLoaded', function() {
+        testConnection();
+        loadAgentStats();
+    });
+
+    async function testConnection() {
+        const statusEl = document.getElementById('connectionStatus');
+        statusEl.className = 'connection-status status-disconnected';
+        statusEl.textContent = '🔄 Testing connection...';
+
+        try {
+            const response = await fetch(`${API_BASE}/api/health`);
+            const data = await response.json();
+
+            if (response.ok) {
+                statusEl.className = 'connection-status status-connected';
+                statusEl.textContent = `🟢 Connected to ${data.agent_name} v${data.version}`;
+            } else {
+                throw new Error('Server not responding correctly');
+            }
+        } catch (error) {
+            statusEl.className = 'connection-status status-disconnected';
+            statusEl.textContent = '🔴 Connection failed - Make sure Flask server is running on port 5000';
+        }
+    }
+
+    async function loadAgentStats() {
+        const statsEl = document.getElementById('agentStats');
+
+        try {
+            const response = await fetch(`${API_BASE}/agent_stats`);
+            const data = await response.json();
+
+            if (response.ok) {
+                statsEl.innerHTML = `
+                    <div style="margin-bottom: 15px;">
+                        <strong>Agent:</strong> ${data.agent_name}<br>
+                        <strong>Version:</strong> ${data.version}<br>
+                        <strong>Status:</strong> ${data.status}<br>
+                        <strong>Problems Available:</strong> ${data.problems_available}<br>
+                        <strong>Mode:</strong> ${data.mock_mode ? 'Demo' : 'AI'}<br>
+                        <strong>Provider:</strong> ${data.model_provider}
+                    </div>
+                `;
+            } else {
+                throw new Error('Could not load stats');
+            }
+        } catch (error) {
+            statsEl.innerHTML = '<div class="error-message">Failed to load agent statistics</div>';
+        }
+    }
+
+    function onProblemSelect() {
+        const select = document.getElementById('problemSelect');
+        const textarea = document.getElementById('customPrompt');
+
+        if (select.value) {
+            textarea.value = select.value;
+        }
+    }
+
+    async function solveProblem() {
+        const problemSelect = document.getElementById('problemSelect');
+        const customPrompt = document.getElementById('customPrompt');
+        const solveBtn = document.getElementById('solveBtn');
+        const resultSection = document.getElementById('resultSection');
+
+        const prompt = customPrompt.value.trim() || problemSelect.value;
+
+        if (!prompt) {
+            alert('Please select a problem or enter a custom prompt');
+            return;
+        }
+
+        // Show loading state
+        solveBtn.disabled = true;
+        solveBtn.textContent = '⏳ Generating solution...';
+        resultSection.style.display = 'none';
+
+        try {
+            const response = await fetch(`${API_BASE}/generate_code`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ prompt: prompt })
+            });
+
+            const data = await response.json();
+
+            if (data.success || data.code || data.response) {
+                displaySolution(data);
+                resultSection.style.display = 'block';
+                resultSection.scrollIntoView({ behavior: 'smooth' });
+            } else {
+                throw new Error(data.error || 'Unknown error occurred');
+            }
+
+        } catch (error) {
+            alert(`Error: ${error.message}`);
+        } finally {
+            solveBtn.disabled = false;
+            solveBtn.textContent = '🚀 Generate Solution';
+        }
+    }
+
+    function displaySolution(data) {
+        // Update problem title and difficulty
+        document.getElementById('problemTitle').textContent = data.problem || 'Custom Problem';
+
+        const difficultyBadge = document.getElementById('difficultyBadge');
+        if (data.difficulty) {
+            difficultyBadge.textContent = data.difficulty;
+            difficultyBadge.className = `difficulty-badge difficulty-${data.difficulty.toLowerCase()}`;
+        } else {
+            difficultyBadge.style.display = 'none';
+        }
+
+        // Update complexity info
+        document.getElementById('timeComplexity').textContent = data.time_complexity || 'Not specified';
+        document.getElementById('spaceComplexity').textContent = data.space_complexity || 'Not specified';
+
+        // Update code output
+        const codeOutput = document.getElementById('codeOutput');
+        codeOutput.textContent = data.code || data.response || 'No code available';
+
+        // Update explanation
+        const explanationOutput = document.getElementById('explanationOutput');
+        explanationOutput.textContent = data.explanation || 'No explanation available';
+
+        // Show AI response if it's a raw AI response
+        const aiResponseDiv = document.getElementById('aiResponse');
+        const aiResponseContent = document.getElementById('aiResponseContent');
+
+        if (data.mode && data.mode.startsWith('ai_') && data.response && !data.code) {
+            aiResponseDiv.style.display = 'block';
+            aiResponseContent.textContent = data.response;
+        } else {
+            aiResponseDiv.style.display = 'none';
+        }
+    }
+</script>
+</body>
+</html>

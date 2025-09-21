@@ -1,0 +1,47 @@
+[agent]
+name = "custom-leet"
+version = "1.0.0"
+description = "AI-powered coding assistant that solves LeetCode problems and provides programming help through agent-to-agent communication"
+
+[options.MODEL_API_KEY]
+type = "string"
+description = "API key for AI model provider (OpenAI/Groq)"
+default = ""
+
+[options.MODEL_PROVIDER]
+type = "string"
+description = "AI provider to use (openai, groq)"
+default = "openai"
+
+[options.MODEL_NAME]
+type = "string"
+description = "Model name to use"
+default = "gpt-4o"
+
+[options.MODEL_TEMPERATURE]
+type = "string"
+description = "Model temperature (0.0-1.0)"
+default = "0.1"
+
+[options.MODEL_MAX_TOKENS]
+type = "string"
+description = "Maximum tokens for model response"
+default = "8000"
+
+[options.CORAL_SSE_URL]
+type = "string"
+description = "Coral SSE URL for agent communication"
+default = "http://localhost:5555/devmode/exampleApplication/privkey/session1/sse"
+
+[options.CORAL_AGENT_ID]
+type = "string"
+description = "Unique agent identifier"
+default = "custom-leet"
+
+[options.TIMEOUT_MS]
+type = "string"
+description = "Connection timeout in milliseconds"
+default = "30000"
+
+[runtimes.executable]
+command = ["bash", "run-agent.sh"]
